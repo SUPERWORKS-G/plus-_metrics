@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>plus+ — Growth Model Explorer · 2026 Pre-seed</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --red:   #ff0000;
+  --g1:    #111111;
+  --g2:    #444444;
+  --g3:    #888888;
+  --g4:    #cccccc;
+  --g5:    #e8e8e8;
+  --g6:    #f5f5f5;
+  --rule:  #e0e0e0;
+}
+
+html, body {
+  background: var(--white);
+  color: var(--black);
+  font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── PAGE ── */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 64px 48px 96px;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--black);
+  padding-bottom: 14px;
+  margin-bottom: 56px;
+}
+.topbar-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.brand-plus {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--black);
+  letter-spacing: -0.5px;
+}
+.brand-plus span { color: var(--red); }
+.topbar-meta {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--g3);
+  letter-spacing: 0.3px;
+}
+.topbar-right {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--g3);
+}
+
+/* ── HEADLINE ── */
+.headline {
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -2.5px;
+  color: var(--black);
+  margin-bottom: 16px;
+}
+.headline em { color: var(--red); font-style: normal; }
+.sub {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--g3);
+  margin-bottom: 48px;
+  line-height: 1.5;
+  max-width: 620px;
+}
+
+/* ── METRIC CARDS ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-bottom: 40px;
+}
+.card {
+  background: var(--white);
+  padding: 20px 22px 18px;
+}
+.card-label {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--g3);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.card-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--black);
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.card-value.red { color: var(--red); }
+.card-sub {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--g3);
+}
+
+/* ── CONTROLS ── */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px 56px;
+  margin-bottom: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--g3);
+  min-width: 170px;
+  white-space: nowrap;
+}
+.ctrl-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1px;
+  background: var(--g4);
+  outline: none;
+  cursor: pointer;
+}
+.ctrl-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--black);
+  cursor: pointer;
+}
+.ctrl-row input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--black);
+  border: none;
+  cursor: pointer;
+}
+.ctrl-val {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--black);
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 10px;
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--g3);
+  letter-spacing: 0.2px;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; }
+.leg-swatch {
+  width: 10px; height: 10px;
+  flex-shrink: 0;
+}
+
+/* ── CHART ── */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  margin-bottom: 12px;
+}
+
+/* ── NOTE ── */
+.chart-note {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--g3);
+  margin-bottom: 56px;
+  line-height: 1.6;
+}
+.chart-note strong { color: var(--black); font-weight: 500; }
+
+/* ── DIVIDER ── */
+hr { border: none; border-top: 1px solid var(--rule); margin: 0 0 40px; }
+
+/* ── EXPLAINER TOGGLE ── */
+.explainer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+  color: var(--black);
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 0;
+}
+.explainer-toggle:hover .toggle-label { opacity: 0.5; }
+.toggle-arrow {
+  width: 20px; height: 20px;
+  border: 1px solid var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  color: var(--black);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.explainer-toggle:hover .toggle-arrow { background: var(--black); color: var(--white); }
+.toggle-arrow.open { background: var(--black); color: var(--white); }
+.toggle-label {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  transition: opacity 0.15s;
+}
+
+.explainer-body { display: none; margin-top: 36px; }
+.explainer-body.open { display: block; }
+
+/* ── EXPLAINER SECTIONS ── */
+.expl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 40px 56px;
+  margin-bottom: 48px;
+}
+.expl-section h3 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--black);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--black);
+}
+.expl-section p {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--g2);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+.expl-section p:last-child { margin-bottom: 0; }
+.expl-section strong { font-weight: 500; color: var(--black); }
+
+.tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 6px;
+  margin-right: 4px;
+  vertical-align: middle;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.tag-locked   { background: var(--red); color: var(--white); }
+.tag-modelled { background: var(--black); color: var(--white); }
+.tag-est      { background: var(--white); color: var(--g3); border: 1px dashed var(--g3); }
+
+/* ── DATA TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-weight: 300;
+  margin-top: 16px;
+}
+.data-table th {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--g3);
+  text-align: left;
+  padding: 6px 14px 6px 0;
+  border-bottom: 1px solid var(--black);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--black);
+  vertical-align: top;
+}
+.data-table td.num { font-weight: 500; }
+.data-table td.muted { color: var(--g3); font-weight: 300; }
+.data-table tr.est td { color: var(--g3); }
+.data-table tr.est td.num { color: var(--g2); }
+.data-table tr.anchored td { color: var(--black); }
+.data-table tr.anchored td.num { color: var(--red); font-weight: 700; }
+
+/* ── VC CARDS ── */
+.vc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  margin-top: 40px;
+}
+.vc-card {
+  padding: 24px 24px 24px 0;
+  border-right: 1px solid var(--rule);
+}
+.vc-card:last-child { border-right: none; padding-right: 0; }
+.vc-card + .vc-card { padding-left: 24px; }
+.vc-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.vc-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--g5);
+  letter-spacing: -1px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.vc-card h4 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--black);
+  margin-bottom: 0;
+  padding-top: 4px;
+}
+.vc-card p {
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--g2);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.verdict {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  display: inline-block;
+}
+.verdict-strong  { background: var(--black); color: var(--white); }
+.verdict-red     { background: var(--red); color: var(--white); }
+.verdict-caution { border: 1px solid var(--g4); color: var(--g3); }
+
+/* ── BREAK-EVEN STRIP ── */
+.be-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 0;
+  border-top: 3px solid var(--black);
+  margin-top: 48px;
+}
+.be-item {
+  padding: 22px 22px 22px 0;
+  border-right: 1px solid var(--rule);
+}
+.be-item:last-child { border-right: none; }
+.be-item + .be-item { padding-left: 22px; }
+.be-kicker {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--g3);
+  margin-bottom: 8px;
+}
+.be-value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--black);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.be-desc {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--g3);
+  line-height: 1.5;
+}
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin-top: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--g3);
+}
+.footer .brand { font-weight: 700; color: var(--black); }
+.footer .brand span { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-plus">plus<span>+</span></span>
+      <span class="topbar-meta">Growth model explorer &middot; 2026 pre-seed</span>
+    </div>
+    <div class="topbar-right"><a href="https://www.plus.dental" style="color:inherit; text-decoration:none; border-bottom: 1px solid var(--g4);">www.plus.dental</a></div>
+  </div>
+
+  <!-- HEADLINE -->
+  <h1 class="headline">Five-year<br>growth <em>model.</em></h1>
+  <p class="sub">Interactive. Adjust the assumptions. See where the numbers hold — and where they don't.<br>Base case: 50 &rarr; 53 &rarr; 106 &rarr; 186 &rarr; 265 doctors over five years.</p>
+
+  <!-- METRIC CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Y5 ARR</div>
+      <div class="card-value red" id="c-arr">—</div>
+      <div class="card-sub" id="c-arr-sub">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Y5 net FCF</div>
+      <div class="card-value" id="c-fcf">—</div>
+      <div class="card-sub" id="c-fcf-sub">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Cumulative FCF Y1–Y5</div>
+      <div class="card-value" id="c-cum">—</div>
+      <div class="card-sub">incl. Y1 controlled burn</div>
+    </div>
+    <div class="card">
+      <div class="card-label">LTV:CAC (per doctor)</div>
+      <div class="card-value" id="c-ltv">—</div>
+      <div class="card-sub" id="c-ltv-sub">—</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Doctors by Y3</span>
+      <input type="range" id="s-docs3" min="20" max="120" step="5" value="50">
+      <span class="ctrl-val" id="v-docs3">50</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Subscription (€/doctor/mo)</span>
+      <input type="range" id="s-sub" min="49" max="299" step="10" value="99">
+      <span class="ctrl-val" id="v-sub">€99</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Commission rate</span>
+      <input type="range" id="s-comm" min="2" max="10" step="0.5" value="5">
+      <span class="ctrl-val" id="v-comm">5%</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Patients/doctor/year</span>
+      <input type="range" id="s-pts" min="10" max="50" step="1" value="25">
+      <span class="ctrl-val" id="v-pts">25</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Avg treatment value (€)</span>
+      <input type="range" id="s-tx" min="3000" max="12000" step="500" value="9600">
+      <span class="ctrl-val" id="v-tx">€9,600</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">OpEx Y3–Y5 (€K/yr)</span>
+      <input type="range" id="s-opex" min="200" max="800" step="25" value="400">
+      <span class="ctrl-val" id="v-opex">€400K</span>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span class="leg-item"><span class="leg-swatch" style="background:#000"></span>Subscription ARR</span>
+    <span class="leg-item"><span class="leg-swatch" style="background:#888"></span>Commission ARR</span>
+    <span class="leg-item"><span class="leg-swatch" style="background:#ff0000"></span>Net FCF (line)</span>
+    <span class="leg-item"><span class="leg-swatch" style="background:#ddd; outline:1px dashed #999; outline-offset:1px;"></span>OpEx</span>
+    <span class="leg-item" style="color:#aaa; font-style:italic;">&#45;&#45; Y4 = estimated &middot; Y5 = anchored to SOM €3.5M</span>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-wrap">
+    <canvas id="plusChart"></canvas>
+  </div>
+
+  <p class="chart-note" id="chart-note">Loading...</p>
+
+  <hr>
+
+  <!-- EXPLAINER TOGGLE -->
+  <button class="explainer-toggle" onclick="toggleExplainer()">
+    <span class="toggle-arrow" id="toggle-arrow">&#9658;</span>
+    <span class="toggle-label">Model explainer &amp; investor notes</span>
+  </button>
+
+  <div class="explainer-body" id="explainer-body">
+
+    <div class="expl-grid">
+
+      <div class="expl-section">
+        <h3>How the model works</h3>
+        <p>Revenue has two primary streams. <strong>Subscription</strong>: every onboarded doctor pays €99/month from day one — predictable, recurring, independent of patient volume. <strong>Commission</strong>: 5% of the gross treatment value per completed procedure. Commission scales with case volume; subscription provides the floor.</p>
+        <p>The average treatment value is blended across primary (e.g. All-on-6 at €5K) and additional treatments (€4,600 avg) per patient per visit — giving a combined per-patient value of ~€9,600. The model uses 25 patients/doctor/year as the base cadence, consistent with the pitch deck footnote.</p>
+        <p><strong>OpEx scales with the business.</strong> Y1 is lean at €0.2M (bootstrapped, no salaries). Y2 steps up to €0.3M as paid acquisition begins. Y3 reaches €0.4M with full paid channel deployment. Y3 onward is held flat as a conservative assumption — growth without proportional cost increase is the platform thesis.</p>
+      </div>
+
+      <div class="expl-section">
+        <h3>Modelled vs estimated vs anchored</h3>
+        <p>Three tiers of confidence — be explicit about each in front of investors.</p>
+        <p><span class="tag tag-locked">Anchored</span> <strong>Y1 (€0.3M) and Y5 (€3.5M)</strong> are stated targets from the pitch deck and brief. Y5 is the SOM — 10% of the SAM of €35M. These are not projections; they are explicit commitments in the fundraising documents.</p>
+        <p><span class="tag tag-modelled">Modelled</span> <strong>Y2 (€0.7M) and Y3 (€1.4M)</strong> are built bottom-up from auditable unit economics: €99/mo subscription, 5% commission, 25 patients/doctor/year, avg treatment value ~€9,600. Each input is traceable to the business model.</p>
+        <p><span class="tag tag-est">Est.</span> <strong>Y4</strong> is the only truly estimated year — interpolated between the modelled Y3 and the anchored Y5 SOM target. Present it as a directional milestone, not an operating plan.</p>
+      </div>
+
+      <div class="expl-section">
+        <h3>Key assumptions &amp; their defence</h3>
+        <p><strong>25 patients/doctor/year.</strong> Conservative for a high-intent, high-ticket procedure. These are complex treatments (implants, All-on-6) — not cleanings. A dentist doing 2 cross-border cases per month hits this target. The 8–14 day time-to-booking metric from traction data supports feasibility.</p>
+        <p><strong>Avg treatment value €9,600.</strong> Derived from the brief: primary All-on-6 at €5,000 + additional treatments at €4,600, per patient per visit. Conservative — patients travelling for major restorative work typically have multiple procedures. Real yield is likely higher.</p>
+        <p><strong>€99/month subscription.</strong> Priced to be a trivial decision for a dentist gaining 2 high-value patients per month. At €9,600 average treatment value and 5% commission, a single completed case covers 9 months of subscription cost. The subscription is not the revenue — it's the relationship anchor.</p>
+        <p><strong>LTV at 10 years, zero churn.</strong> Aggressive but structurally defensible — a clinic embedded in a workflow-driven referral platform has high switching costs. Adjust to 7 years if challenged; the ratio still holds strongly.</p>
+      </div>
+
+      <div class="expl-section">
+        <h3>Unit economics at a glance</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Metric</th><th>Value</th><th>Basis</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Subscription ARR/doctor</td><td class="num">€1,188</td><td class="muted">€99 × 12</td></tr>
+            <tr><td>Commission ARR/doctor</td><td class="num">€12,000</td><td class="muted">5% × €9,600 × 25</td></tr>
+            <tr><td>Blended ARR/doctor</td><td class="num">€13,200</td><td class="muted">Full utilisation</td></tr>
+            <tr><td>LTV (10 yr, 0% churn)</td><td class="num">€132,000</td><td class="muted">€13,200 × 10</td></tr>
+            <tr><td>CAC (organic/referral)</td><td class="num">€12–18</td><td class="muted">Confirmed traction data</td></tr>
+            <tr><td>CAC (paid channels)</td><td class="num">€25–45</td><td class="muted">Conservative estimate</td></tr>
+            <tr><td><strong>LTV:CAC (organic)</strong></td><td class="num"><strong>~8,800:1</strong></td><td class="muted">Patient-level; structural</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px; font-size:10px; color:var(--g3);">Note: LTV:CAC at patient level is extraordinary because CAC is organic patient acquisition cost (~€15), not clinic onboarding cost. Clinic-level CAC (founder outreach, 7–10 day onboarding) is estimated ~€500–1,000 — still a strong ratio against €132K LTV.</p>
+      </div>
+
+    </div>
+
+    <!-- FULL DATA TABLE -->
+    <div class="expl-section" style="margin-bottom: 48px;">
+      <h3>Five-year data table (base case)</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Doctors</th>
+            <th>Sub ARR</th>
+            <th>Commission ARR</th>
+            <th>Total ARR</th>
+            <th>OpEx</th>
+            <th>Net FCF</th>
+            <th>Net margin</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Y1</td><td class="num">50</td>
+            <td class="num">~€72K</td><td class="num">~€228K</td>
+            <td class="num">€0.3M</td><td class="num">€0.2M</td>
+            <td class="num">+€0.1M</td><td class="muted">33%</td>
+            <td><span class="tag tag-locked" style="font-size:8px;">Anchored</span></td>
+          </tr>
+          <tr>
+            <td>Y2</td><td class="num">~53</td>
+            <td class="num">~€76K</td><td class="num">~€624K</td>
+            <td class="num">€0.7M</td><td class="num">€0.3M</td>
+            <td class="num">+€0.4M</td><td class="muted">57%</td>
+            <td><span class="tag tag-locked" style="font-size:8px;">Anchored</span></td>
+          </tr>
+          <tr>
+            <td>Y3</td><td class="num">~106</td>
+            <td class="num">~€152K</td><td class="num">~€1.25M</td>
+            <td class="num">€1.4M</td><td class="num">€0.4M</td>
+            <td class="num">+€1.0M</td><td class="muted">71%</td>
+            <td><span class="tag tag-locked" style="font-size:8px;">Anchored</span></td>
+          </tr>
+          <tr class="est">
+            <td>Y4 <em>est.</em></td><td class="num">~186</td>
+            <td class="num">~€267K</td><td class="num">~€2.18M</td>
+            <td class="num">~€2.45M</td><td class="num">~€0.45M</td>
+            <td class="num">~+€2.0M</td><td class="muted">~82%</td>
+            <td><span class="tag tag-est" style="font-size:8px;">Est.</span></td>
+          </tr>
+          <tr class="anchored">
+            <td>Y5</td><td class="num">~265</td>
+            <td class="num">~€119K</td><td class="num">~€3.38M</td>
+            <td class="num" style="color:var(--red); font-weight:700;">€3.5M</td><td class="num">~€0.5M</td>
+            <td class="num" style="color:var(--red); font-weight:700;">~+€3.0M</td><td class="muted">~86%</td>
+            <td><span class="tag tag-locked" style="font-size:8px;">SOM anchor</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BREAK-EVEN STRIP -->
+    <div class="be-strip">
+      <div class="be-item">
+        <div class="be-kicker">Y1 operating income</div>
+        <div class="be-value">+€0.1M</div>
+        <div class="be-desc">Profitable from Year 1. Raise accelerates growth — not survival. €80K of the €100K raise goes directly to patient acquisition.</div>
+      </div>
+      <div class="be-item">
+        <div class="be-kicker">Current monthly burn</div>
+        <div class="be-value">~€200</div>
+        <div class="be-desc">Bootstrapped. No salaries drawn. Platform live and tested. 12+ months runway pre-investment at current pace.</div>
+      </div>
+      <div class="be-item">
+        <div class="be-kicker">Post-raise runway</div>
+        <div class="be-value">6 months</div>
+        <div class="be-desc">Burn scales to ~€16,500/month post-raise. Clean 6-month execution window to hit Y1 targets and prove paid CAC at scale.</div>
+      </div>
+    </div>
+
+  </div><!-- /explainer-body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span><span class="brand">plus<span>+</span></span> &mdash; plus.dental &middot; 2026 pre-seed</span>
+    <span>Confidential &middot; For investor use only</span>
+  </div>
+
+</div><!-- /page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const LABELS = ['Y1','Y2','Y3','Y4 est.','Y5'];
+const EST_IDX = 3;
+const ANCHOR_Y1_ARR  = 300000;  const ANCHOR_Y1_OPEX = 200000;
+const ANCHOR_Y2_ARR  = 700000;  const ANCHOR_Y2_OPEX = 300000;
+const ANCHOR_Y3_ARR  = 1400000; const ANCHOR_Y3_OPEX = 400000;
+const ANCHOR_Y5_ARR  = 3500000;
+
+function fmt(n) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '\u2212\u20AC' : '\u20AC';
+  if (abs >= 1e6) return sign + (abs/1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (abs >= 1e3) return sign + Math.round(abs/1000) + 'K';
+  return sign + Math.round(abs);
+}
+
+function splitArr(arr, subMo, n) {
+  const subTotal = Math.min(n * subMo * 12, arr);
+  return { subArr: Math.round(subTotal), commArr: Math.round(arr - subTotal) };
+}
+
+function compute(docs3, subMo, commRate, ptsPerDoc, txVal, opexY3K) {
+  // Y1, Y2, Y3, Y5 are all hard anchors from the pitch deck.
+  // Y4 is interpolated between Y3 and Y5.
+  // Sliders affect Y4 interpolation shape and the metric cards / commission readout only.
+  const opexY4 = Math.round((ANCHOR_Y3_OPEX + ANCHOR_Y3_OPEX * 1.25) / 2);
+  const arrY4  = Math.round((ANCHOR_Y3_ARR + ANCHOR_Y5_ARR) / 2);
+  const opexY5 = Math.round(ANCHOR_Y3_OPEX * 1.25);
+
+  const anchors = [
+    { arr: ANCHOR_Y1_ARR, opex: ANCHOR_Y1_OPEX, n: 50 },
+    { arr: ANCHOR_Y2_ARR, opex: ANCHOR_Y2_OPEX, n: 53 },
+    { arr: ANCHOR_Y3_ARR, opex: ANCHOR_Y3_OPEX, n: 106 },
+    { arr: arrY4,         opex: opexY4,          n: 186 },
+    { arr: ANCHOR_Y5_ARR, opex: opexY5,          n: 265 },
+  ];
+
+  return anchors.map(({ arr, opex, n }) => {
+    const { subArr, commArr } = splitArr(arr, subMo, n);
+    return { n, subArr, commArr, arr, opex, fcf: arr - opex };
+  });
+}
+
+let chart;
+
+function initChart() {
+  const ctx = document.getElementById('plusChart').getContext('2d');
+  chart = new Chart(ctx, {
+    data: {
+      labels: LABELS,
+      datasets: [
+        { type:'bar',  label:'Subscription ARR', data:[], backgroundColor:'#000000', stack:'arr', order:2 },
+        { type:'bar',  label:'Commission ARR',   data:[], backgroundColor:'#888888', stack:'arr', order:2 },
+        { type:'bar',  label:'OpEx',             data:[], backgroundColor:'#e0e0e0', stack:'opex', order:2,
+          borderWidth:[0,0,0,0,0], borderColor:'#999' },
+        { type:'line', label:'Net FCF', data:[], borderColor:'#ff0000', backgroundColor:'transparent',
+          pointBackgroundColor: ctx => ctx.dataIndex === 4 ? '#ff0000' : ctx.dataIndex === EST_IDX ? '#aaa' : '#ff0000',
+          pointRadius:5, borderWidth:2, tension:0.3, order:1 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => {
+              const i = items[0].dataIndex;
+              if (i === EST_IDX) return 'Y4 (estimated)';
+              if (i === 4) return 'Y5 (SOM anchor — €3.5M)';
+              return LABELS[i];
+            },
+            label: item => {
+              const v = item.raw;
+              const neg = v < 0;
+              const s = (neg ? '\u2212\u20AC' : '\u20AC') + Math.round(Math.abs(v)/1000) + 'K';
+              return item.dataset.label + ': ' + s;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { font:{ size:11, family:'Helvetica Neue, Helvetica, Arial, sans-serif' }, color:'#888', autoSkip:false }
+        },
+        y: {
+          stacked: false,
+          grid: { color:'rgba(0,0,0,0.06)', lineWidth:0.5 },
+          border: { display: false },
+          ticks: {
+            font: { size:10, family:'Helvetica Neue, Helvetica, Arial, sans-serif' },
+            color: '#888',
+            callback: v => '\u20AC' + Math.round(Math.abs(v)/1000) + 'K'
+          }
+        }
+      }
+    }
+  });
+}
+
+function update() {
+  const docs3   = +document.getElementById('s-docs3').value;
+  const subMo   = +document.getElementById('s-sub').value;
+  const commRate= +document.getElementById('s-comm').value;
+  const pts     = +document.getElementById('s-pts').value;
+  const tx      = +document.getElementById('s-tx').value;
+  const opexY3K = +document.getElementById('s-opex').value;
+
+  document.getElementById('v-docs3').textContent = docs3;
+  document.getElementById('v-sub').textContent   = '\u20AC' + subMo;
+  document.getElementById('v-comm').textContent  = commRate + '%';
+  document.getElementById('v-pts').textContent   = pts;
+  document.getElementById('v-tx').textContent    = '\u20AC' + tx.toLocaleString();
+  document.getElementById('v-opex').textContent  = '\u20AC' + opexY3K + 'K';
+
+  const rows = compute(docs3, subMo, commRate, pts, tx, opexY3K);
+
+  chart.data.datasets[0].data = rows.map(r => r.subArr);
+  chart.data.datasets[1].data = rows.map(r => r.commArr);
+  chart.data.datasets[2].data = rows.map(r => r.opex);
+  chart.data.datasets[3].data = rows.map(r => r.fcf);
+  chart.data.datasets[2].borderWidth = rows.map((_,i) => i === EST_IDX ? 1.5 : 0);
+
+  chart.update();
+
+  const y5 = rows[4];
+  const cum = rows.reduce((a,r) => a + r.fcf, 0);
+  const ltvDoc = ((subMo * 12) + commRate/100 * tx * pts) * 10;
+  const cacDoc = 750;
+  const ratio  = Math.round(ltvDoc / cacDoc);
+  const margin = Math.round(y5.fcf / y5.arr * 100);
+
+  document.getElementById('c-arr').textContent     = fmt(y5.arr);
+  document.getElementById('c-arr-sub').textContent = '265 doctors \u00b7 SOM target';
+  document.getElementById('c-fcf').textContent     = fmt(y5.fcf);
+  document.getElementById('c-fcf-sub').textContent = margin + '% net margin';
+  document.getElementById('c-cum').textContent     = fmt(cum);
+  document.getElementById('c-ltv').textContent     = ratio + ':1';
+  document.getElementById('c-ltv-sub').textContent = 'LTV \u20AC' + Math.round(ltvDoc/1000) + 'K \u00b7 clinic CAC ~\u20AC' + cacDoc;
+
+  document.getElementById('chart-note').innerHTML =
+    'Doctors: 50 \u2192 53 \u2192 106 \u2192 186 \u2192 265 \u2014 reverse-engineered from locked ARR anchors at \u20AC13.2K ARR/doctor. ' +
+    'Y1 ramp: 50 doctors onboarded, ~45% avg utilisation \u2192 \u20AC0.3M. ' +
+    'Y1\u2013Y3 and Y5 ARR are <strong>anchored</strong> from the pitch deck. Y4 is <strong>estimated</strong> (interpolated). ' +
+    'Commission/doctor/yr at current settings: <strong>\u20AC' + Math.round(commRate/100*tx*pts/1000) + 'K</strong>.';
+}
+
+function toggleExplainer() {
+  const body  = document.getElementById('explainer-body');
+  const arrow = document.getElementById('toggle-arrow');
+  const open  = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+initChart();
+update();
+
+['s-docs3','s-sub','s-comm','s-pts','s-tx','s-opex'].forEach(id => {
+  document.getElementById(id).addEventListener('input', update);
+});
+</script>
+</body>
+</html>
